@@ -1,18 +1,18 @@
 package com.codingankush.modules2intro.controllers;
 
 import com.codingankush.modules2intro.dto.EmployeeDto;
-import com.codingankush.modules2intro.entities.EmployeeEntity;
-import com.codingankush.modules2intro.repositories.EmployeeRepositories;
+import com.codingankush.modules2intro.exception.ResourceNotFoundException;
 import com.codingankush.modules2intro.services.EmployeeService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
+import java.util.NoSuchElementException;
 import java.util.Optional;
+
 
 @RestController
 @RequestMapping(path = "/employees")
@@ -34,12 +34,9 @@ public class EmployeeController {
         Optional<EmployeeDto> employeeDto =employeeService.getEmployeeById(Id);
        return  employeeDto
                .map(employeeDto1 -> ResponseEntity.ok(employeeDto1))
-               .orElse(ResponseEntity.notFound().build());
-
-//        return new EmployeeDto(Id , "Ankush","ankush@gmail.com",21 ,
-//                LocalDate.of(2025 ,11 ,28), true);
-
+               .orElseThrow(() -> new ResourceNotFoundException("Employee not found with this id: "+Id));
     }
+
     @GetMapping
     public ResponseEntity<List<EmployeeDto>> getname (@RequestParam(required = false, name = "inputAge") Integer age,
                                          @RequestParam(required = false ) String sortBy) {
@@ -49,14 +46,15 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<EmployeeDto>  createNewNewEmployee(@RequestBody EmployeeDto inputEmployee ){
+    public ResponseEntity<EmployeeDto>  createNewNewEmployee(@RequestBody @Valid EmployeeDto inputEmployee ){
         EmployeeDto savedEmployee  =  employeeService.createNewNewEmployee(inputEmployee);
         return new ResponseEntity<>(savedEmployee , HttpStatus.CREATED);
     }
 
     @PutMapping(path = "/{employeeId}")
-    public ResponseEntity<EmployeeDto> updateEmployeeById(@RequestBody EmployeeDto employeeDto ,@PathVariable Long employeeId ){
+    public ResponseEntity<EmployeeDto> updateEmployeeById(@RequestBody @Valid EmployeeDto employeeDto ,@PathVariable Long employeeId ){
         return ResponseEntity.ok(employeeService.updateEmployeeById(employeeId , employeeDto));
+
     }
 
     @DeleteMapping(path = "/{employeeId}")
